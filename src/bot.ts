@@ -194,10 +194,12 @@ class Search {
     if (standPat > alpha) alpha = standPat;
 
     let best = standPat;
+    // Standard chess cannot end on a capture inside quiescence without the main search seeing it,
+    // so only variants with their own outcome hook pay for the extra check (king capture, goals).
+    const checkOutcome = Boolean(engine.variant.outcome);
     for (const move of orderMoves(engine, state, engine.generateMoves(state, { tacticalOnly: true }))) {
       const next = engine.makeMove(state, move);
-      // A tactical move can end the game outright in some variants (king capture, reaching a goal).
-      const result = engine.outcome(next);
+      const result = checkOutcome ? engine.outcome(next) : null;
       const score = result
         ? (result.winner === null ? 0 : result.winner === player ? WIN_SCORE - 50 : -WIN_SCORE + 50)
         : next.currentPlayer === player

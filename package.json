@@ -9,6 +9,7 @@
     "preview": "vite preview --host 127.0.0.1",
     "test": "vitest run",
     "e2e": "node scripts/e2e-bot-game.mjs",
+    "check:offline": "node scripts/check-offline.mjs",
     "art": "node art/board.mjs && node art/render.mjs",
     "icons": "python scripts/make-icons.py"
   },

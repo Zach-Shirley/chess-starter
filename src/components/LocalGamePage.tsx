@@ -76,7 +76,7 @@ export function LocalGamePage({ onExit, bot, resume }: LocalGamePageProps) {
 
   // Keep the game across reloads (and offline app restarts).
   useEffect(() => {
-    if (playing) saveGame({ history, bot: bot ?? null });
+    if (playing && history.length > 1) saveGame({ history, bot: bot ?? null });
     else clearSavedGame();
   }, [history, playing, bot]);
 
@@ -168,6 +168,7 @@ export function LocalGamePage({ onExit, bot, resume }: LocalGamePageProps) {
   }
 
   function resetBoard() {
+    clearSavedGame();
     const fresh = engine.createInitialState();
     setHistory([fresh]);
     setSelectedPieceId(null);

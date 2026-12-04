@@ -428,6 +428,11 @@ export function createEngine<X = any>(variant: Variant<X>) {
     return key;
   }
 
+  function hasRepeats(state: GameState): boolean {
+    for (const key in state.positionCounts) if (state.positionCounts[key] >= 2) return true;
+    return false;
+  }
+
   function outcomeStandard(state: GameState, context: OutcomeContext): Outcome | null {
     const player = state.currentPlayer;
     const hasMove = context.moves.length > 0 || context.actions.length > 0;
@@ -441,7 +446,8 @@ export function createEngine<X = any>(variant: Variant<X>) {
     if (royal === "king" && hasInsufficientMaterial(state)) {
       return { winner: null, reason: "insufficient-material", message: "Draw: neither side has enough material to checkmate" };
     }
-    if ((state.positionCounts[positionKey(state)] ?? 0) >= 3) {
+    // Building the key is only worth it once some position has already occurred twice.
+    if (hasRepeats(state) && (state.positionCounts[positionKey(state)] ?? 0) >= 3) {
       return { winner: null, reason: "threefold-repetition", message: "Draw by threefold repetition" };
     }
     if (state.halfmoveClock >= 100) {

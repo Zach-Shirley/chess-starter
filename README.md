@@ -54,12 +54,16 @@ art/              the three.js studio that renders the pieces, board and hero im
 
 ## Verification
 
-- **Automated (`npm test`, 125 tests):**
+- **Automated (`npm test`, 127 tests):**
   - Perft node counts for six standard positions (start position to depth 4, Kiwipete, and Chess Programming Wiki positions 3 to 6) match the published values.
   - Rules: check and pins, mates, stalemate, every castling condition, en passant (including the rank-pin case), promotion and underpromotion, threefold repetition, the fifty-move rule, insufficient material, resignation, SAN with disambiguation, FEN round trips.
   - Bot: finds mates in one and two, takes hanging pieces, avoids losing its queen, prefers a win to a repetition draw, Hard beats Easy and Medium beats Easy in seeded games, Hard answers within its time budget.
   - Variant hooks: every plug point through the example variants, including bot-vs-bot games in each example and a check that state stays plain JSON.
-- **Browser:** a headless Playwright script (`npm run e2e`) plays a full game through the UI against the Hard bot until the game-over dialog, with no console errors. An AI browser tester also played a full game on the live site (see the Story section). The hidden-information flow (hand-over screen, ghosts, masked move list) was checked in the browser with the decoy example.
+- **Browser:**
+  - `npm run e2e -- <url>` (headless Playwright) plays a full game through the UI against the Hard bot until the game-over dialog, with no console errors. Passed locally and on the live site.
+  - `npm run check:offline -- <url>` waits for the service worker, goes offline, reloads, and starts a bot game that still gets replies. Passed on the live site and on a `/play/chess-starter/` sub-path build served like the Foundry Arcade (worker scope, manifest and routes all under the sub-path).
+  - An AI browser tester (Claude Sonnet) played a full game on the live site against the Easy bot and won by checkmate in 37 moves, checking castling, undo, the check highlight, the move list, the game-over dialog, the rules dialog and pass-and-play turn order. No console errors were reported. It found one minor quirk: the first click on Home right after closing the rules dialog was ignored once.
+  - The hidden-information flow (hand-over screen, ghosts, masked move list, flipped board) was checked in the browser with the decoy example.
 - **Not tested:** real phones and tablets, sound on real speakers, installing the app on iOS, long-term offline use.
 
 ## Known limitations
