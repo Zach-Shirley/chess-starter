@@ -32,7 +32,15 @@ export function App() {
   });
 
   useEffect(() => {
-    const handlePopState = () => setRoute(getRoute());
+    const handlePopState = () => {
+      const next = getRoute();
+      // Back/Forward into a game picks up the saved game instead of starting over.
+      const saved = loadSavedGame();
+      if (saved && next !== "/" && Boolean(saved.bot) === (next === "/bot")) {
+        setSession((current) => ({ id: current.id + 1, bot: saved.bot ?? undefined, resume: saved.history }));
+      }
+      setRoute(next);
+    };
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);

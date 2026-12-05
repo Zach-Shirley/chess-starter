@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BookOpen, EyeOff, Flag, Home, RotateCcw, Undo2 } from "lucide-react";
 import { engine, opponentOf, playerName, getPieceAt, type GameState, type Move, type Player, type Square } from "../game";
 import { BOT_LEVELS, type BotLevel } from "../bot";
@@ -75,9 +75,13 @@ export function LocalGamePage({ onExit, bot, resume }: LocalGamePageProps) {
   }, [movesByPiece, selectedPieceId]);
 
   // Keep the game across reloads (and offline app restarts).
+  // A page that has not changed anything yet leaves an older saved game alone.
+  const savedOnce = useRef(false);
   useEffect(() => {
-    if (playing && history.length > 1) saveGame({ history, bot: bot ?? null });
-    else clearSavedGame();
+    if (playing && history.length > 1) {
+      saveGame({ history, bot: bot ?? null });
+      savedOnce.current = true;
+    } else if (!playing || savedOnce.current) clearSavedGame();
   }, [history, playing, bot]);
 
   useEffect(() => {
@@ -347,16 +351,15 @@ export function LocalGamePage({ onExit, bot, resume }: LocalGamePageProps) {
         </Modal>
       ) : null}
 
-      {dialog === null && !promotion ? (
-        <GameOverDialog
-          state={state}
-          you={humanPlayer}
-          actions={[
-            { label: "Play again", onClick: resetBoard },
-            { label: "Main menu", onClick: onExit }
-          ]}
-        />
-      ) : null}
+      <GameOverDialog
+        suppressed={dialog !== null || promotion !== null}
+        state={state}
+        you={humanPlayer}
+        actions={[
+          { label: "Play again", onClick: resetBoard },
+          { label: "Main menu", onClick: onExit }
+        ]}
+      />
 
       {dialog === "rules" ? <RulesDialog onClose={() => setDialog(null)} /> : null}
     </main>
