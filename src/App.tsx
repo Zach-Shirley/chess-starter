@@ -34,10 +34,15 @@ export function App() {
   useEffect(() => {
     const handlePopState = () => {
       const next = getRoute();
-      // Back/Forward into a game picks up the saved game instead of starting over.
-      const saved = loadSavedGame();
-      if (saved && next !== "/" && Boolean(saved.bot) === (next === "/bot")) {
-        setSession((current) => ({ id: current.id + 1, bot: saved.bot ?? undefined, resume: saved.history }));
+      if (next !== "/") {
+        // Back/Forward into a game picks up the saved game, or starts fresh if it has ended.
+        const saved = loadSavedGame();
+        const mine = saved && Boolean(saved.bot) === (next === "/bot") ? saved : null;
+        setSession((current) =>
+          mine
+            ? { id: current.id + 1, bot: mine.bot ?? undefined, resume: mine.history }
+            : { id: current.id + 1, bot: current.bot }
+        );
       }
       setRoute(next);
     };

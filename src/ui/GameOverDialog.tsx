@@ -46,12 +46,20 @@ export function GameOverDialog({
   const [dismissed, setDismissed] = useState(false);
   const isOver = state.status.phase !== "playing";
 
+  // Let the last move land on the board before the result covers it.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    if (!isOver) return setSettled(false);
+    const timer = window.setTimeout(() => setSettled(true), 1000);
+    return () => window.clearTimeout(timer);
+  }, [isOver]);
+
   // A new game (rematch, play again) re-arms the dialog.
   useEffect(() => {
     if (!isOver) setDismissed(false);
   }, [isOver]);
 
-  if (state.status.phase === "playing" || dismissed || suppressed) return null;
+  if (state.status.phase === "playing" || dismissed || suppressed || !settled) return null;
 
   const winner = state.status.phase === "won" ? state.status.winner : null;
   const lost = you !== null && winner !== null && winner !== you;

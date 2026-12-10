@@ -184,11 +184,30 @@ html {
   }
 
   .game-workspace {
-    --board-size: calc(100svh - 132px - var(--safe-top) - var(--safe-bottom));
+    --board-size: calc(100svh - 118px - var(--safe-top) - var(--safe-bottom));
     width: 100%;
     max-width: 100%;
     gap: 12px;
     grid-template-columns: var(--board-size) minmax(0, 1fr);
+  }
+
+  .player-bar {
+    min-height: 0;
+    padding-block: 2px;
+  }
+
+  .player-bar .player-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .player-bar .player-avatar img {
+    width: 34px;
+    height: 34px;
+  }
+
+  .player-identity > span {
+    display: none;
   }
 
   .game-panel {
