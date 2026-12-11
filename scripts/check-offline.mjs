@@ -2,7 +2,7 @@
 // a bot game still starts and replies. Usage: node scripts/check-offline.mjs <url>
 import { chromium } from "playwright";
 const url = process.argv[2];
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: ["--mute-audio"] });
 const context = await browser.newContext();
 const page = await context.newPage();
 const errors = [];
